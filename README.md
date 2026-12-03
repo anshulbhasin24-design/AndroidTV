@@ -184,9 +184,7 @@ Sony TV, not the full undo.
 The home screen has no internet permission. It reads the calendar that Android already syncs to the TV.
 Keys, backups, the TV's address and `launcher\private` are ignored by Git.
 
-## Credits
 
-Based on [tv-home](https://github.com/mihirgupta0900/tv-home) by Mihir Gupta, inspired by
 [Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack). Code is [MIT licensed](LICENSE).
 Wallpapers are from Wikimedia Commons under their own licences; see
 [the credits](launcher/WALLPAPER-CREDITS.md).
