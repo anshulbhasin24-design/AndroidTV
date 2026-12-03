@@ -1,0 +1,51 @@
+# My TV: Sony BRAVIA 4K GB (BRAVIA_ATV2), Android 9, build PTT1.190515.001.S43
+# Built from the installed-package list on this TV, not from the TCL example.
+# Apply: tools\disable.ps1 debloat\my-tv.txt    (pm disable-user --user 0, one call per package)
+# Undo:  $env:STOCK_LAUNCHER='com.google.android.tvlauncher/.MainActivity'; tools\restore.ps1 debloat\my-tv.txt
+# Kept (in use): casting, screen mirroring, USB media/recording, voice, Play Store, Ambient screensaver,
+# smart home / Sony phone app, YouTube Music, Play Movies, Play Games, Netflix, Prime Video, HDMI inputs.
+
+# Sony ads and promos
+com.sony.dtv.promos                      # Sony promo content pushed to the home screen
+com.sony.dtv.sonyselect                  # "Sony Select" promoted-apps row
+com.sony.dtv.tvlaunchercustomizer        # partner rows and promoted app order (likely also the Inputs/Timer top-bar icons)
+com.sony.dtv.discovery                   # "Discover" content/recommendation bar
+android.autoinstalls.config.sony.bravia  # silently installs promoted apps
+
+# Viewing tracking and telemetry
+tv.samba.ssm                             # Samba TV: identifies what's on screen and reports it
+com.sony.dtv.da.service                  # Sony device agent: usage/diagnostics reporting
+com.qterics.da.product                   # Qterics device agent: remote diagnostics/telemetry
+com.sony.dtv.sonybugreportsys            # uploads bug reports and logs to Sony
+
+# Store demo mode
+com.sony.dtv.demomode                    # retail store demo mode
+com.sony.dtv.demosupport                 # support service for store demo mode
+com.sony.dtv.multiscreendemo             # in-store multi-screen demo
+
+# Help apps
+com.sony.dtv.customersupport             # Sony customer support app
+com.sony.dtv.imanual                     # on-TV help manual
+com.sony.dtv.smarthelp                   # Sony self-diagnosis/help app
+
+# Live TV tuner (no antenna/cable plugged into the TV)
+com.sony.dtv.tvinput.tuner               # ATSC antenna/cable tuner input
+com.sony.dtv.tvxlauncher.programguide    # program guide for the tuner
+
+# Remote control of a cable/satellite box (not used)
+com.sony.dtv.irblaster                   # IR blaster to control a set-top box
+com.sony.dtv.irbservice                  # background service for the IR blaster
+com.uei.quicksetsdk.sony                 # set-top box remote setup database (UEI QuickSet)
+
+# Google extras
+com.google.android.tvrecommendations     # feeds recommendation rows to the home screen
+com.google.android.feedback              # sends feedback/crash reports to Google
+com.google.android.tv.bugreportsender    # sends bug reports to Google
+
+# Optional, NOT applied (Sony system services, low gain). Remove the leading # to include.
+# com.sony.dtv.b2b.hotelmode             # hotel mode
+# com.sony.dtv.b2b.prosettings           # professional/business display settings
+# com.sony.dtv.b2b.rs232csupport         # RS-232C control for commercial installs
+# com.sony.dtv.b2b.importexport          # settings import/export for commercial installs
+# com.sony.dtv.b2b.vendorprotocol        # vendor control protocol for commercial installs
+# com.sony.dtv.bivlinfo                  # legacy Bravia Internet Video Link

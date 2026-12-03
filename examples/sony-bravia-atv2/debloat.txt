@@ -1,0 +1,52 @@
+# Sony BRAVIA 4K GB (device BRAVIA_ATV2), Android 9, build PTT1.190515.001.S43 (US/Canada)
+# Apply: tools\disable.ps1 examples\sony-bravia-atv2\debloat.txt   Undo: tools\restore.ps1 <same file>
+#   (restore on this TV needs $env:STOCK_LAUNCHER='com.google.android.tvlauncher/.MainActivity')
+# Everything is DISABLED for user 0, never uninstalled.
+# Kept because this household uses them: casting, screen mirroring, USB media/recording, voice,
+# Play Store, Ambient screensaver, smart home / Sony phone app, YouTube Music, Play Movies, Play Games,
+# HDMI inputs (com.sony.dtv.tvx stays: it also drives the HDMI inputs).
+
+# Sony ads and promos
+com.sony.dtv.promos                      # promo content
+com.sony.dtv.sonyselect                  # "Sony Select" promoted-apps row
+com.sony.dtv.tvlaunchercustomizer        # partner rows / promoted app order in the stock launcher
+com.sony.dtv.discovery                   # "Discover" content bar
+android.autoinstalls.config.sony.bravia  # silently installs promoted apps
+
+# Viewing tracking and telemetry
+tv.samba.ssm                             # Samba TV: identifies what's on screen and reports it
+com.sony.dtv.da.service                  # Sony device agent
+com.qterics.da.product                   # device agent (Qterics)
+com.sony.dtv.sonybugreportsys            # bug-report / log upload service
+
+# Store demo mode
+com.sony.dtv.demomode
+com.sony.dtv.demosupport
+com.sony.dtv.multiscreendemo
+
+# Help apps
+com.sony.dtv.customersupport
+com.sony.dtv.imanual                     # on-TV help guide
+com.sony.dtv.smarthelp
+
+# Live TV tuner (not used: no antenna/cable into the TV)
+com.sony.dtv.tvinput.tuner               # ATSC tuner input
+com.sony.dtv.tvxlauncher.programguide    # program guide
+
+# Remote control of a cable/satellite box (not used)
+com.sony.dtv.irblaster
+com.sony.dtv.irbservice
+com.uei.quicksetsdk.sony
+
+# Google extras
+com.google.android.tvrecommendations     # recommendation rows on the home screen
+com.google.android.feedback
+com.google.android.tv.bugreportsender
+
+# Optional, low gain: hotel / business mode. Off by default; remove the leading # to include.
+# com.sony.dtv.b2b.hotelmode
+# com.sony.dtv.b2b.prosettings
+# com.sony.dtv.b2b.rs232csupport
+# com.sony.dtv.b2b.importexport
+# com.sony.dtv.b2b.vendorprotocol
+# com.sony.dtv.bivlinfo                  # legacy Bravia Internet Video Link

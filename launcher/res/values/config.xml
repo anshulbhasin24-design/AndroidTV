@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher settings for a Sony BRAVIA (BRAVIA_ATV2, Android 9).
+  Edit, then run launcher\build-and-install.ps1 (Windows) or launcher/build-and-install.sh (macOS).
+  Package names: tools\venv\Scripts\python.exe -I tools\tv.py "pm list packages"
+-->
+<resources>
+    <!-- Dock apps, left to right. Apps that aren't installed are skipped. -->
+    <string-array name="dock_apps">
+        <item>com.google.android.youtube.tv</item>
+        <item>com.fresh4k.androidtv</item>               <!-- IP TV (fresh4k-main/android-tv) -->
+        <item>com.disney.disneyplus</item>
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.netflix.ninja</item>
+    </string-array>
+
+    <!-- Never shown as tiles: the Live TV app (it's in the Inputs menu), helpers and settings screens. -->
+    <string-array name="hidden_apps">
+        <item>com.sony.dtv.tvx</item>                  <!-- Sony "TV" app: Live TV + input switching -->
+        <item>com.syncler.installer</item>             <!-- Syncler's installer helper -->
+        <item>com.sony.dtv.timers</item>               <!-- sleep/on/off timers (also in Settings) -->
+        <item>com.sony.dtv.smarthomesettings</item>    <!-- smart home settings (also in Settings) -->
+        <item>screnmirroring.com</item>                <!-- mirroring still works when a phone connects -->
+    </string-array>
+
+    <!-- The TV's Live TV / tuner app, listed last in the Inputs menu. Empty to leave it out.
+         Common ones: com.tcl.tv (TCL), com.mediatek.wwtv.tvcenter (Xiaomi, many MediaTek sets),
+         com.google.android.tv (Google Live Channels), com.sony.dtv.tvx (Sony). -->
+    <string name="live_tv_package" translatable="false">com.sony.dtv.tvx</string>
+
+    <!-- The manufacturer's own source picker, used if switching to an input directly fails.
+         On Sony the TV app hosts the input picker (com.sony.dtv.tvx.inputselect.InputSelectionActivity). -->
+    <string name="input_picker_package" translatable="false">com.sony.dtv.tvx</string>
+
+    <!-- Calendar card under the clock: events from calendars OWNED by these Google accounts, as synced on
+         the TV (the account must be signed in on the TV). Leave the array empty to hide the card.
+         Needs READ_CALENDAR, granted by the install script. -->
+    <!-- Put the addresses in launcher/private/values/calendar.xml (git-ignored): same string-array, filled in. -->
+    <string-array name="calendar_owners" />
+    <!-- Most events shown across the next 7 days (the card heading says "+N more" when there are more; 5 fit above the dock). -->
+    <integer name="calendar_max_events">5</integer>
+
+    <!-- Tiles per row in the grid. -->
+    <integer name="columns">5</integer>
+</resources>
