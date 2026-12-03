@@ -1,99 +1,192 @@
-# tv-home
+# Android TV Home
 
-**Make a slow, ad-filled Android TV fast and clean again.** Debloat it over Wi-Fi and give it a
-tiny Apple TV-style home screen with rotating nature wallpapers. You can hand the whole thing to
-Claude Code with one prompt, or do it by hand with the scripts here.
+A fast, ad-free home screen for Android TV, with your favourite apps, changing nature wallpapers and
+a Google Calendar card. It also turns off unwanted apps on the TV. Apps are turned off, not deleted,
+so you can bring them back.
 
-![Before: Google TV home with a sponsored hero. After: clean dock over a Lake Louise wallpaper](before-after.png)
+| Before | After |
+|---|---|
+| ![The original Sony home screen, with a large ad](docs/screenshots/before.jpg) | ![The new home screen: clock, calendar, five apps and a castle wallpaper](docs/screenshots/home-calendar.jpg) |
 
-On a 2 GB TCL Google TV this disabled 25 bloat apps and cut the home screen's memory use from
-192 MB to 83 MB. Everything is reversible: packages are disabled, never uninstalled.
+These are real screenshots from a Sony BRAVIA TV (Android 9). The Wi-Fi name, profile photo and event
+title are covered, and the "before" picture is cropped.
 
-## Do it with Claude Code (easiest)
+## What you get
 
-1. On the TV: Settings → System → About → press OK on **Build** 7 times → back → Developer options
-   → turn on **USB debugging**. Keep the TV on, on the same Wi-Fi as your computer.
-2. Clone this repo, open Claude Code inside it (so it can reuse the launcher and scripts), and paste:
+- **App row:** your chosen apps. Press Down to see the rest.
+- **Calendar card:** your events for today and the next 6 days.
+- **Top buttons:** Inputs (HDMI and so on), Wi-Fi and Settings.
+- **Wallpapers:** 12 nature photos that change every 10 minutes.
 
-   ```text
-   My Android TV is slow and full of ads. Find it on my Wi-Fi, connect over ADB, and debloat it:
-   disable the manufacturer's ads, telemetry and junk (reversibly, never uninstall), asking me first
-   about apps and features I might use. Then build and install a fast, minimal Apple TV-style home
-   screen with a dock of my favourite apps and rotating nature wallpapers. Back up before changing
-   anything, check every step with screenshots from the TV, and give me a restore script.
+The calendar is optional. Without it, the home screen looks like this:
 
-   Heads-up from people who've done this: use the adb-shell Python package if macOS blocks adb; on
-   Google TV also disable com.google.android.tungsten.setupwraith or it hijacks the Home button; and
-   test the Home button from inside an app.
-   ```
+![The home screen without the calendar card](docs/screenshots/home-no-calendar.jpg)
 
-3. Accept "Allow USB debugging?" on the TV when asked, then answer a few questions: which apps you
-   use, which go in the dock, whether you want wallpapers.
+## Before you start
 
-The prompt is short on purpose; Claude works out the details. The gotchas below are there in case it gets stuck.
+You need:
 
-## Do it by hand (macOS)
+- An Android TV or Google TV. Samsung, LG and Fire TV won't work.
+- A Windows 10 or 11 PC on the **same Wi-Fi** as the TV.
+- [Python 3](https://www.python.org/downloads/) (tick "Add Python to PATH" when installing) and
+  [Git](https://git-scm.com/download/win).
 
-```bash
-./setup.sh                                                  # Python ADB client, JDK 17, Android SDK
-tools/find-tv.sh                                            # finds the TV, saves its IP
-tools/venv/bin/python -I tools/tv.py --probe                # model, Android version
-tools/disable.sh examples/tcl-google-tv-g07/debloat.txt     # or your own list, see examples/
-launcher/build-and-install.sh                               # build + install the launcher
+The commands below are set up for a **Sony BRAVIA on Android 9**, the TV this version was tested on.
+For another TV, also read [Other TVs](#other-tvs).
+
+## Setup
+
+### 1. Let the PC talk to the TV
+
+On the TV (menu names vary a little):
+
+1. Open **Settings → Device Preferences → About**.
+2. Press OK on **Build** 7 times.
+3. Go back, open **Developer options** and turn on **USB debugging**.
+
+### 2. Download the project and its tools
+
+Open PowerShell and run:
+
+```powershell
+git clone https://github.com/anshulbhasin24-design/AndroidTV.git
+cd AndroidTV
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup.ps1
 ```
 
-Undo everything with `tools/restore.sh <the same list>`.
+`Set-ExecutionPolicy` lets scripts run in this window only. `setup.ps1` installs the Python tools,
+Java 17 and the Android build tools, and **accepts Google's Android SDK licence for you**. If it asks
+for a new window, open one, `cd` back to the `AndroidTV` folder and run the last two lines again.
 
-## What's here
+Use this same window for the remaining steps.
 
-| Path | What it is |
+### 3. Find the TV
+
+```powershell
+tools\find-tv.ps1
+tools\venv\Scripts\python.exe -I tools\tv.py --probe
+```
+
+When the TV asks **Allow USB debugging?**, choose **Always allow**. You should then see your TV's make
+and model. If not, see [If something goes wrong](#if-something-goes-wrong).
+
+### 4. Back up the TV's settings
+
+```powershell
+tools\backup.ps1
+```
+
+This saves the list of apps, which are on or off, and the current home screen in the `backup` folder.
+**Do this before the next steps.** It doesn't back up data inside apps.
+
+### 5. Turn off unwanted apps (optional)
+
+Open [debloat/my-tv.txt](debloat/my-tv.txt) and read it. To keep an app, put `#` in front of its line.
+For example, the list turns off the antenna/cable tuner, so keep that if you use it. Then run:
+
+```powershell
+tools\disable.ps1 debloat\my-tv.txt
+```
+
+### 6. Choose your apps
+
+List the apps on your TV:
+
+```powershell
+tools\venv\Scripts\python.exe -I tools\tv.py "pm list packages -3"
+tools\venv\Scripts\python.exe -I tools\tv.py "pm list packages"
+```
+
+The first list shows apps you added; the second shows everything. Put the names you want under
+`dock_apps` in [config.xml](launcher/res/values/config.xml), left to right. Apps that aren't installed
+are skipped.
+
+### 7. Add your calendar (optional)
+
+The Google account must be signed in on the TV. Create
+`launcher\private\values\calendar.xml` (make the folders too) with your address in it:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="calendar_owners">
+        <item>you@example.com</item>
+    </string-array>
+</resources>
+```
+
+Add one `<item>` line per calendar owner. Git ignores this folder, so your address isn't uploaded. The
+card only shows calendars that sync to the TV. You can change how many events it shows with
+`calendar_max_events` in `config.xml`.
+
+### 8. Install the home screen
+
+```powershell
+launcher\build-and-install.ps1
+```
+
+This builds the app, installs it, makes it the home screen and turns off the original one.
+
+### 9. Check it
+
+1. Press Home. The new home screen should appear.
+2. Open an app and press Home again. You should come back to it.
+3. Optional: save a screenshot on your PC with
+   `tools\venv\Scripts\python.exe -I tools\tv.py --shot tv.png`.
+
+When you're finished, turn **USB debugging** off on the TV for safety. Turn it back on to make changes.
+
+## Change something later
+
+Edit `config.xml`, `calendar.xml` or the photos in `launcher\assets\wallpapers` (1920×1080 JPEG), then
+run `launcher\build-and-install.ps1` again.
+
+## Undo everything
+
+Preview first. This changes nothing:
+
+```powershell
+tools\venv\Scripts\python.exe -I tools\backup.py restore latest --dry-run
+```
+
+`latest` is your newest backup. If you made one after setup, use the name of the first one instead,
+such as `backup\20260101-120000`. If the preview looks right, run it without `--dry-run`. It turns apps
+back on, brings back the old home screen and removes this one. Only the preview has been tested on the
+Sony TV, not the full undo.
+
+## If something goes wrong
+
+| Problem | Fix |
 |---|---|
-| [PROMPT.md](PROMPT.md) | The prompt for Claude Code / any coding agent |
-| [launcher/](launcher/) | The home screen. 4.7 MB including the wallpapers; plain Android, no network, no background services |
-| [launcher/res/values/config.xml](launcher/res/values/config.xml) | Dock apps, hidden apps, Live TV app, grid columns |
-| [tools/tv.py](tools/tv.py) | Pure-Python ADB client: shell, batch, screenshots, chunked APK push |
-| [tools/find-tv.sh](tools/find-tv.sh) | Finds Android TVs on your Wi-Fi |
-| [tools/type.sh](tools/type.sh) | Type into the TV's on-screen keyboard from your laptop (`tools/type.sh` alone prompts hidden, for passwords) |
-| [tools/disable.sh](tools/disable.sh), [tools/restore.sh](tools/restore.sh) | Apply / undo a debloat list |
-| [examples/](examples/) | Debloat lists per TV model |
+| "No TV with ADB open" | Turn the TV on, check USB debugging, and put the PC on the same Wi-Fi. Then run `tools\find-tv.ps1` again. |
+| "timed out" | The TV is off or its address changed. Run `tools\find-tv.ps1` again. |
+| It found the wrong device | Put the TV's IP address in `tools\.tv_host`. It's in the TV's network settings. |
+| "running scripts is disabled" | Run `Set-ExecutionPolicy -Scope Process Bypass` in that window. |
+| "JDK 17 not found" or "Android SDK not found" | Run `.\setup.ps1` again, in a new window. |
+| "header mismatch" warnings while building | Ignore them if you also see "built build\tvhome.apk". |
+| No calendar card | Check `calendar.xml`, then install again. |
+| "Not synced to this TV yet" | Check the address, and that calendar sync is on for that account on the TV. |
+| Home opens behind an app | Run `launcher\build-and-install.ps1` again. |
 
-## The launcher
+## Other TVs
 
-- Clock, greeting and date top-left. Frosted pills top-right for **Inputs** (HDMI/AV/Live TV
-  dropdown; the remote's Menu key opens it too), **Wi-Fi** (shows the network name) and **Settings**.
-- A dock of your favourite apps. The focused app's name appears above it over a glow coloured from
-  its banner. Press Down for every other app in a grid.
-- 12 nature photos crossfade every 10 minutes, with a scrim so text stays readable. Swap them in
-  `launcher/assets/wallpapers/` (1920×1080 JPEGs, credits in `launcher/WALLPAPER-CREDITS.md`).
-- Deterministic D-pad focus, remembers the last tile, picks up newly installed apps on return.
+- **App list:** don't use the Sony list. Make your own, using [examples](examples/) as a starting point.
+- **Google TV:** in step 8, run
+  `launcher\build-and-install.ps1 -MinSdk 30 -StockLauncher com.google.android.apps.tv.launcherx`.
+- **Config:** change `live_tv_package` and `input_picker_package` in `config.xml` to match your TV.
+- **Mac:** `setup.sh`, `launcher/build-and-install.sh` and the `.sh` files in `tools` do similar jobs.
+  They expect Android 11 or newer, and don't give the app calendar permission. They weren't tested for
+  this version.
 
-Change the dock: edit `config.xml`, then run `launcher/build-and-install.sh`.
+## Privacy
 
-## Gotchas we hit
-
-- **macOS blocks the `adb` binary** on the local network ("No route to host"). `tools/tv.py` uses
-  the `adb-shell` Python package instead.
-- **Google TV hijacks the Home button.** With the stock launcher disabled, the setup app
-  (`com.google.android.tungsten.setupwraith`) has a higher HOME priority than any third-party
-  launcher. The install script disables it; `restore.sh` re-enables it.
-- **Home opened the launcher behind the current app**, because of a stale home task from switching
-  launchers. Force-stopping the launcher and `com.android.tv.settings` and pressing Home fixes it.
-  The install script does this.
-- **Chained `pm` commands** (`pm disable a; pm disable b`) can silently stop after the first. The
-  scripts run one per shell call.
-- **Apps installed from the Play Store didn't appear**, because the package broadcast was missed
-  while another app was in front. The launcher re-checks with `getChangedPackages` on every return.
-- **Unsplash blocks scripted downloads** with a bot check. The wallpapers come from Wikimedia
-  Commons Featured Pictures instead.
-
-## Supported TVs
-
-Android TV and Google TV: TCL, Xiaomi/Redmi, Hisense, Sony, OnePlus, Realme, Nvidia Shield,
-Chromecast with Google TV and most others. Not Samsung (Tizen), LG (webOS) or Fire TV.
-Tested on: TCL Google TV (Android 11). Add yours to `examples/`.
+The home screen has no internet permission. It reads the calendar that Android already syncs to the TV.
+Keys, backups, the TV's address and `launcher\private` are ignored by Git.
 
 ## Credits
 
-Inspired by [Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack). Wallpaper photos are
-from Wikimedia Commons under their own licences, see
-[launcher/WALLPAPER-CREDITS.md](launcher/WALLPAPER-CREDITS.md). Code is MIT, see [LICENSE](LICENSE).
+Based on [tv-home](https://github.com/mihirgupta0900/tv-home) by Mihir Gupta, inspired by
+[Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack). Code is [MIT licensed](LICENSE).
+Wallpapers are from Wikimedia Commons under their own licences; see
+[the credits](launcher/WALLPAPER-CREDITS.md).
