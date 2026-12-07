@@ -34,8 +34,8 @@ import java.util.TimeZone;
 
 /**
  * Upcoming events card under the clock. Reads events from the TV's own calendar provider (kept in sync by the
- * Google account on the TV), so the launcher needs no network access. Shows what's left of today
- * plus the following days, DAYS_SHOWN days in total. Calendars are chosen by owner account (R.array.calendar_owners).
+ * Google account on the TV), so the launcher needs no network access. Shows only events that haven't
+ * started yet, from today through the following days, each with its date, DAYS_SHOWN days in total. Calendars are chosen by owner account (R.array.calendar_owners).
  */
 final class CalendarCard extends LinearLayout {
     private static final String TAG = "tvhome";
@@ -163,11 +163,12 @@ final class CalendarCard extends LinearLayout {
                     boolean allDay = c.getInt(2) == 1;
                     long s = allDay ? localMidnightOfUtcDate(c.getLong(0)) : c.getLong(0);
                     long e = allDay ? localMidnightOfUtcDate(c.getLong(1)) : c.getLong(1);
-                    if (e <= now) continue; // already over
+                    // Only what's still ahead: timed events that have already started are dropped, and
+                    // all-day events count from today on (one that began on an earlier day is left out).
+                    if (allDay ? s < dayStarts[0] : s < now) continue;
                     String title = c.getString(3);
                     if (!seen.add(s + "|" + e + "|" + allDay + "|" + (title == null ? "" : title.trim()))) continue;
                     Ev ev = new Ev(s, e, allDay, TextUtils.isEmpty(title) ? "(No title)" : title.trim());
-                    // Events that began before today and are still running count as today.
                     for (int i = 0; i < DAYS_SHOWN; i++) {
                         if (s < dayStarts[i + 1]) { days.get(i).add(ev); break; }
                     }
@@ -194,14 +195,13 @@ final class CalendarCard extends LinearLayout {
     private int fill(List<List<Ev>> days, long[] dayStarts, long now) {
         boolean is24 = DateFormat.is24HourFormat(getContext());
         SimpleDateFormat time = new SimpleDateFormat(is24 ? "H:mm" : "h:mm a", Locale.getDefault());
-        SimpleDateFormat weekday = new SimpleDateFormat("EEE", Locale.getDefault());
+        SimpleDateFormat dayDate = new SimpleDateFormat("EEE d MMM", Locale.getDefault());
         int hidden = 0;
         for (int i = 0; i < days.size(); i++) {
-            String day = i == 0 ? "Today" : weekday.format(dayStarts[i]);
+            String day = i == 0 ? "Today" : dayDate.format(dayStarts[i]);
             for (Ev e : days.get(i)) {
                 if (rows.getChildCount() >= maxEvents) { hidden++; continue; }
-                String when = e.allDay ? day + ", all day"
-                        : e.start <= now ? "Now" : day + " " + time.format(e.start);
+                String when = e.allDay ? day + (i == 0 ? ", all day" : "") : day + "  " + time.format(e.start);
                 rows.addView(row(when, e.title));
             }
         }
@@ -250,7 +250,7 @@ final class CalendarCard extends LinearLayout {
         w.setText(what);
         w.setSingleLine(true);
         w.setEllipsize(TextUtils.TruncateAt.END);
-        if (!when.isEmpty()) r.addView(t, new LayoutParams(dp(92), -2));
+        if (!when.isEmpty()) r.addView(t, new LayoutParams(dp(128), -2));
         r.addView(w, new LayoutParams(0, -2, 1f));
         LayoutParams lp = new LayoutParams(-1, -2);
         lp.topMargin = dp(5);
